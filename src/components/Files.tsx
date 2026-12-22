@@ -1,55 +1,78 @@
-// The start screen (/): everything saved in this browser as cards with pictures.
+// The start screen (/app): everything saved in this browser and in the cloud, as cards with pictures.
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, Copy, Download, ExternalLink, HardDrive, Image, MoreHorizontal, Pencil, Search, Spline, Trash2, Upload } from 'lucide-react'
+import { ArrowUpRight, Cloud, CloudUpload, Copy, Download, ExternalLink, HardDrive, HardDriveDownload, Image, MoreHorizontal, Pencil, Search, Spline, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { thumbnail } from '@/gpu/thumbnail'
+import { ago } from '@/lib/format'
+import { useCloud } from '@/state/cloud'
 import { hasCrashed, markCrashed } from '@/state/crash'
-import { deleteDoc, docPath, duplicateDoc, exportDocs, importDocs, openDoc, renameDoc, useSession, type Rec } from '@/state/session'
+import { deleteDoc, docPath, duplicateDoc, exportDocs, importDocs, moveAll, moveDoc, openDoc, renameDoc, useSession, whereOf, type Rec, type Where } from '@/state/session'
+import { Header, PageLink } from './Header'
 import { InlineName } from './InlineName'
 import { NewMenu } from './NewMenu'
-import { SettingsButton } from './Settings'
 
 type Sort = 'recent' | 'name'
+type Filter = 'all' | Where
 
 export function Files() {
   const list = useSession((s) => s.list)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
+  const [chosen, setFilter] = useState<Filter>('all')
+  const { me, loading } = useCloud()
+  // Signed out, there is nothing to choose from.
+  const filter = me ? chosen : 'all'
   const picker = useRef<HTMLInputElement>(null)
 
   const q = query.trim().toLowerCase()
   const shown = useMemo(() => {
-    const hits = q ? list.filter((r) => r.name.toLowerCase().includes(q) || r.data.c.toLowerCase().includes(q)) : list
+    const hits = list.filter((r) => (filter === 'all' || whereOf(r.id) === filter) && (!q || r.name.toLowerCase().includes(q) || r.data.c.toLowerCase().includes(q)))
     return sort === 'name' ? [...hits].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })) : hits
-  }, [list, q, sort])
+  }, [list, q, sort, filter])
+  const local = list.filter((r) => whereOf(r.id) === 'browser').length
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-8 font-semibold tracking-tight">
-          <img src="/favicon.svg" alt="" className="size-6" />
-          Frag
-          <span className="ml-auto" />
-          <a href="/docs" target="_blank" rel="noreferrer" className="rounded-md px-2 py-1 text-sm font-normal text-muted-foreground hover:text-foreground">
-            Docs
-          </a>
-          <SettingsButton />
-        </div>
-      </header>
+      <Header />
 
       <main className="mx-auto max-w-6xl px-8 pt-10 pb-24">
         <div className="mb-6 flex flex-wrap items-end gap-3">
           <div className="mr-auto">
             <h1 className="text-2xl font-semibold tracking-tight">Your files</h1>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <HardDrive className="size-3.5" /> {list.length} saved in this browser
+            <p className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <HardDrive className="size-3.5" /> {local} in this browser
+              </span>
+              {me ? (
+                <span className="flex items-center gap-1.5">
+                  <Cloud className="size-3.5" /> {list.length - local}
+                  {me.fileLimit === null ? '' : ` of ${me.fileLimit}`} in the cloud
+                </span>
+              ) : loading ? null : (
+                <PageLink to="login" className="flex items-center gap-1.5 underline-offset-2 hover:text-foreground hover:underline">
+                  <Cloud className="size-3.5" /> Sign in for cloud files
+                </PageLink>
+              )}
             </p>
           </div>
+          {me ? (
+            <ToggleGroup variant="outline" size="sm" spacing={0} value={[filter]} onValueChange={(v: unknown[]) => v[0] && setFilter(v[0] as Filter)} className="h-8">
+              <ToggleGroupItem value="all" className="h-8 px-2.5 text-xs">
+                All
+              </ToggleGroupItem>
+              <ToggleGroupItem value="browser" className="h-8 px-2.5 text-xs">
+                <HardDrive /> Browser
+              </ToggleGroupItem>
+              <ToggleGroupItem value="cloud" className="h-8 px-2.5 text-xs">
+                <Cloud /> Cloud
+              </ToggleGroupItem>
+            </ToggleGroup>
+          ) : null}
           <div className="relative w-60">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names and code" aria-label="Search" className="pl-8" />
@@ -73,19 +96,24 @@ export function Files() {
               <DropdownMenuItem onClick={() => exportDocs()}>
                 <Download /> Export everything
               </DropdownMenuItem>
+              {me && local ? (
+                <DropdownMenuItem onClick={() => void moveAll('cloud')}>
+                  <CloudUpload /> Move all to the cloud
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
-          <NewMenu button={<Button />} />
+          <NewMenu button={<Button />} where={filter === 'cloud' ? 'cloud' : 'browser'} />
         </div>
 
-        {shown.length ? (
+        {loading ? null : shown.length ? (
           <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((r) => (
               <Card key={r.id} rec={r} />
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">{q ? `Nothing matches “${query.trim()}”.` : 'Nothing here yet. Press New to start.'}</p>
+          <p className="rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">{q ? `Nothing matches “${query.trim()}”.` : filter === 'cloud' ? 'No cloud files yet. Press New, or move one here from its ⋯ menu.' : 'Nothing here yet. Press New to start.'}</p>
         )}
       </main>
       <input
@@ -103,18 +131,10 @@ export function Files() {
   )
 }
 
-const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-function ago(t: number): string {
-  const min = Math.round((t - Date.now()) / 60000)
-  if (min > -1) return 'just now'
-  if (min > -60) return relative.format(min, 'minute')
-  if (min > -60 * 24) return relative.format(Math.round(min / 60), 'hour')
-  return relative.format(Math.round(min / 60 / 24), 'day')
-}
-
 const Card = memo(function Card({ rec }: { rec: Rec }) {
   const [renaming, setRenaming] = useState(false)
   const shader = rec.data.k === '2d'
+  const cloud = whereOf(rec.id) === 'cloud'
   const rename = () => setRenaming(true)
   return (
     <li>
@@ -151,6 +171,7 @@ const Card = memo(function Card({ rec }: { rec: Rec }) {
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 {shader ? <Image className="size-3" /> : <Spline className="size-3" />}
                 {shader ? 'Shader' : 'Function'} · {ago(rec.updatedAt)}
+                {cloud ? <Cloud className="ml-1 size-3" aria-label="In the cloud" /> : null}
               </div>
             </div>
             <DropdownMenu>
@@ -181,6 +202,8 @@ const MENU = {
 /** The ⋯ button and the right click show the same items. */
 function CardMenu({ kind, rec, onRename }: { kind: keyof typeof MENU; rec: Rec; onRename: () => void }) {
   const { Item, Separator } = MENU[kind]
+  const signedIn = useCloud((s) => !!s.me)
+  const cloud = whereOf(rec.id) === 'cloud'
   return (
     <>
       <Item onClick={() => openDoc(rec.id)}>
@@ -199,6 +222,11 @@ function CardMenu({ kind, rec, onRename }: { kind: keyof typeof MENU; rec: Rec; 
       <Item onClick={() => exportDocs(rec.id)}>
         <Download /> Export to file
       </Item>
+      {signedIn ? (
+        <Item onClick={() => moveDoc(rec.id, cloud ? 'browser' : 'cloud')}>
+          {cloud ? <HardDriveDownload /> : <CloudUpload />} {cloud ? 'Move to this browser' : 'Move to the cloud'}
+        </Item>
+      ) : null}
       <Separator />
       <Item variant="destructive" onClick={() => deleteDoc(rec.id)}>
         <Trash2 /> Delete

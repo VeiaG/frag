@@ -52,28 +52,30 @@ export async function openInPlayground(name: string, file: Doc) {
 }
 
 interface PlotProps {
-  input: Omit<PlotInput, 'theme' | 'asScreen'>
+  /** Only the strip and the curve, without numbers around them. */
+  bare?: boolean
+  input: Omit<PlotInput, 'theme' | 'asScreen' | 'bare'>
   clock: Clock
   onValue?: (v: number | null) => void
   onErrors?: (e: GlslError[]) => void
   className?: string
 }
 
-function Plot({ input, clock, onValue, onErrors, className }: PlotProps) {
+export function Plot({ bare, input, clock, onValue, onErrors, className }: PlotProps) {
   const theme = useMode()
   const asScreen = useSettings((s) => s.docsAsScreen)
   const host = useRef<HTMLDivElement>(null)
   const plot = useRef<BlockPlot | null>(null)
   const [failure, setFailure] = useState('')
-  const latest = useRef({ input, theme, asScreen, onValue, onErrors })
+  const latest = useRef({ input, bare, theme, asScreen, onValue, onErrors })
   useEffect(() => {
-    latest.current = { input, theme, asScreen, onValue, onErrors }
-    plot.current?.set({ ...input, theme, asScreen })
+    latest.current = { input, bare, theme, asScreen, onValue, onErrors }
+    plot.current?.set({ ...input, bare, theme, asScreen })
   })
   useEffect(() => {
     try {
       const l = latest.current
-      const p = new BlockPlot(host.current!, clock, { ...l.input, theme: l.theme, asScreen: l.asScreen }, (v) => latest.current.onValue?.(v), (e) => latest.current.onErrors?.(e))
+      const p = new BlockPlot(host.current!, clock, { ...l.input, bare: l.bare, theme: l.theme, asScreen: l.asScreen }, (v) => latest.current.onValue?.(v), (e) => latest.current.onErrors?.(e))
       plot.current = p
       return () => {
         plot.current = null

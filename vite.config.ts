@@ -11,6 +11,8 @@ export default defineConfig({
   server: {
     port: 5299,
     strictPort: true,
+    // The server (`npm run dev` starts it too) answers for accounts and cloud files.
+    proxy: { '/api': process.env.FRAG_API ?? 'http://localhost:3001' },
     // Two quick writes in a row left the older version of a file in Vite's cache.
     watch: { awaitWriteFinish: { stabilityThreshold: 200, pollInterval: 50 } },
   },

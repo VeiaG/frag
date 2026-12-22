@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Moon, Search, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSettings } from '@/state/settings'
 import { GROUPS, hasPage, pagePath } from './pages'
@@ -46,6 +46,9 @@ export default function DocsApp() {
           <Button variant="ghost" size="icon-sm" aria-label={dark ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(dark ? 'light' : 'dark')}>
             {dark ? <Sun /> : <Moon />}
           </Button>
+          <a href="/app" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            Open Frag
+          </a>
         </div>
       </header>
       <div className="mx-auto flex max-w-6xl">

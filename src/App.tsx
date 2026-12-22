@@ -2,12 +2,17 @@ import { useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { BookOpen, Link } from 'lucide-react'
 import { toast } from 'sonner'
+import { AccountPage } from '@/components/AccountPage'
+import { AdminPage } from '@/components/AdminPage'
 import { FileMenu } from '@/components/FileMenu'
 import { Files } from '@/components/Files'
+import { LoginPage } from '@/components/LoginPage'
 import { SettingsButton } from '@/components/Settings'
 import { Button } from '@/components/ui/button'
 import { useCodeTheme } from '@/playground/editorSettings'
 import { Playground } from '@/playground/Playground'
+import { useAccount } from '@/lib/authClient'
+import { setSignedIn, useCloud } from '@/state/cloud'
 import { clearCrashed, hasCrashed, markCrashed } from '@/state/crash'
 import { duplicateDoc, openFiles, shareDoc, useSession } from '@/state/session'
 
@@ -32,13 +37,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
+  useAccountSync()
+
   if (screen === 'files') return <Files />
+  if (screen === 'login') return <LoginPage />
+  if (screen === 'account') return <AccountPage />
+  if (screen === 'admin') return <AdminPage />
   if (!open) return null
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex h-12 shrink-0 items-center gap-1 border-b px-2">
         <a
-          href="/"
+          href="/app"
           aria-label="All files"
           title="All files"
           className="rounded-md p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
@@ -61,7 +71,7 @@ export default function App() {
         <SettingsButton />
       </header>
       <Playground
-        key={open.id}
+        key={open.rev}
         store={open.store}
         theme={mode}
         startStopped={hasCrashed(open.id)}
@@ -70,4 +80,16 @@ export default function App() {
       />
     </div>
   )
+}
+
+/** Signing in or out, also in another tab, changes which cloud files there are. */
+function useAccountSync() {
+  const { data, isPending, error } = useAccount()
+  const id = data?.user.id
+  useEffect(() => {
+    if (isPending) return
+    // Offline is not signed out.
+    if (error) useCloud.setState({ loading: false })
+    else setSignedIn(id ?? null)
+  }, [isPending, error, id])
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react'
 import { hasPage, loadPage, nameAt } from './pages'
+import { pageTitle } from './toc'
 
 export interface Page {
   /** Empty for the list of all pages. */
@@ -92,7 +93,7 @@ export function usePage(first: Page): Page {
 
   useLayoutEffect(() => {
     scrollTo(0, page.y)
-    document.title = page.name ? `${page.name} · Frag docs` : 'Frag docs'
+    document.title = pageTitle(page.name)
   }, [page])
 
   return page

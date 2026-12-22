@@ -5,3 +5,7 @@ dist
 .DS_Store
 .idea
 .vscode/*
+
+# local database
+data
+.env

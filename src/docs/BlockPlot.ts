@@ -12,9 +12,12 @@ export interface PlotInput extends BlockState {
   theme: 'dark' | 'light'
   /** Strips clamp to 0…1 like a screen, without hatching. */
   asScreen: boolean
+  /** No numbers around the graph. */
+  bare?: boolean
 }
 
 export const INSET = { left: 40, right: 8, top: 34, bottom: 22 }
+const BARE = { left: 0, right: 0, top: 24, bottom: 0 }
 const STRIP = 20
 
 let context: CurveContext | null = null
@@ -126,21 +129,27 @@ export class BlockPlot {
     this.drawMoving(time)
   }
 
+  private get pad() {
+    return this.input.bare ? BARE : INSET
+  }
+
   private area(): Area {
     const { width, height } = this.host.getBoundingClientRect()
-    return { x: INSET.left, y: INSET.top, w: width - INSET.left - INSET.right, h: height - INSET.top - INSET.bottom }
+    const p = this.pad
+    return { x: p.left, y: p.top, w: width - p.left - p.right, h: height - p.top - p.bottom }
   }
 
   private drawStill(): boolean {
     const a = this.area()
     if (a.w < 10 || a.h < 10) return false
-    const { sliders, theme } = this.input
+    const { sliders, theme, bare } = this.input
+    const pad = this.pad
     const [x0, x1] = this.input.x
     const [y0, y1] = this.input.y
     const dpr = window.devicePixelRatio || 1
     const ctx = this.still.getContext('2d')!
-    this.still.width = this.canvas.width = Math.round((a.w + INSET.left + INSET.right) * dpr)
-    this.still.height = this.canvas.height = Math.round((a.h + INSET.top + INSET.bottom) * dpr)
+    this.still.width = this.canvas.width = Math.round((a.w + pad.left + pad.right) * dpr)
+    this.still.height = this.canvas.height = Math.round((a.h + pad.top + pad.bottom) * dpr)
     const w = x1 - x0
     const cy = (y0 + y1) / 2
     const ux = w / a.w
@@ -154,7 +163,7 @@ export class BlockPlot {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.font = "11px 'Geist Mono Variable', monospace"
     ctx.textBaseline = 'middle'
-    drawGrid(ctx, THEMES[theme], a, s, INSET.bottom, [50, 26])
+    if (!bare) drawGrid(ctx, THEMES[theme], a, s, INSET.bottom, [50, 26])
 
     // Ends a hair before the edge: rounding there would hatch the last pixel, and fract would jump.
     const count = Math.max(2, Math.round(a.w * dpr) + 1)
@@ -162,7 +171,7 @@ export class BlockPlot {
     const f = this.engine.fns[0]
     this.values = f ? this.engine.sample(f.name, x0, (w / (count - 1)) * 0.9999, count, sliders, this.clock.time) : null
     if (this.values) {
-      drawStrip(ctx, { type: this.input.colors ? 'vec3' : 'float', values: this.values }, left, Math.round(6 * dpr), count, Math.round(STRIP * dpr), dpr, this.input.asScreen, this.broken)
+      drawStrip(ctx, { type: this.input.colors ? 'vec3' : 'float', values: this.values }, left, bare ? 0 : Math.round(6 * dpr), count, Math.round(STRIP * dpr), dpr, this.input.asScreen, this.broken)
       ctx.save()
       ctx.globalAlpha = this.broken ? 0.4 : 1
       ctx.beginPath()

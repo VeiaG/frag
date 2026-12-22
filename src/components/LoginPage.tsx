@@ -1,0 +1,131 @@
+// /login: sign in or create an account (email + password; GitHub when the server has it).
+
+import { useEffect, useState } from 'react'
+import { Cloud, HardDrive, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { authClient, authMessage, useAccount } from '@/lib/authClient'
+import { api } from '@/state/cloud'
+import { redirect } from '@/state/session'
+import { GitHubMark } from './GitHubMark'
+import { Header } from './Header'
+
+interface PublicConfig {
+  registrationOpen: boolean
+  github: boolean
+}
+
+export function LoginPage() {
+  const { data: session } = useAccount()
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [cfg, setCfg] = useState<PublicConfig | null>(null)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api<PublicConfig>('/config').then(setCfg, () => setCfg({ registrationOpen: false, github: false }))
+  }, [])
+  // Already signed in (or just did): back to the files.
+  useEffect(() => {
+    if (session) redirect('files')
+  }, [session])
+
+  const up = mode === 'up'
+  const submit = async () => {
+    setBusy(true)
+    setError(null)
+    const res = up ? await authClient.signUp.email({ name: name.trim() || email.split('@')[0], email, password }) : await authClient.signIn.email({ email, password })
+    setBusy(false)
+    if (res.error) setError(authMessage(res.error))
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <Header title="Sign in" />
+      <main className="mx-auto flex max-w-sm flex-col px-5 pt-16 pb-24">
+        <img src="/favicon.svg" alt="" className="size-12 self-center" />
+        <h1 className="mt-5 text-center text-2xl font-semibold tracking-tight">{up ? 'Create your account' : 'Sign in to Frag'}</h1>
+        <p className="mt-2 text-center text-sm text-muted-foreground">
+          Cloud files open on every device where you sign in.
+        </p>
+
+        <form
+          className="mt-8 flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submit()
+          }}
+        >
+          {up ? <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" autoComplete="name" /> : null}
+          <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" autoFocus />
+          <Input
+            type="password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={up ? 'Password (8+ characters)' : 'Password'}
+            autoComplete={up ? 'new-password' : 'current-password'}
+          />
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          <Button type="submit" disabled={busy || (up && cfg?.registrationOpen === false)}>
+            {busy ? <Loader2 className="animate-spin" /> : null}
+            {up ? 'Create account' : 'Sign in'}
+          </Button>
+        </form>
+
+        {cfg?.github ? (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => void authClient.signIn.social({ provider: 'github', callbackURL: '/app' })}
+            >
+              <GitHubMark /> Continue with GitHub
+            </Button>
+          </>
+        ) : null}
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {up ? (
+            <>
+              Have an account?{' '}
+              <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" onClick={() => setMode('in')}>
+                Sign in
+              </button>
+            </>
+          ) : cfg?.registrationOpen === false ? (
+            'New sign-ups are closed right now.'
+          ) : (
+            <>
+              New here?{' '}
+              <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" onClick={() => setMode('up')}>
+                Create an account
+              </button>
+            </>
+          )}
+        </p>
+
+        <div className="mt-10 grid gap-2 rounded-xl border p-4 text-sm">
+          <p className="flex gap-2">
+            <HardDrive className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <b className="font-medium">No account needed</b> to use Frag: files in this browser work without one, as many as you like.
+            </span>
+          </p>
+          <p className="flex gap-2">
+            <Cloud className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <b className="font-medium">Cloud files</b> are the ones you move to your account. The rest stay in this browser.
+            </span>
+          </p>
+        </div>
+      </main>
+    </div>
+  )
+}

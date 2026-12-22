@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { ChevronDown, Copy, Download, Image, LayoutGrid, Pencil, Spline, Trash2 } from 'lucide-react'
+import { ChevronDown, Cloud, CloudUpload, Copy, Download, HardDriveDownload, Image, LayoutGrid, Pencil, Spline, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { createDoc, deleteDoc, duplicateDoc, exportDocs, openFiles, renameDoc } from '@/state/session'
+import { useCloud } from '@/state/cloud'
+import { createDoc, deleteDoc, duplicateDoc, exportDocs, moveDoc, openFiles, renameDoc, whereOf } from '@/state/session'
 import { InlineName } from './InlineName'
 
 /** The open file's name in the header; everything that isn't needed all the time is in its menu. */
 export function FileMenu({ id, name }: { id: string; name: string }) {
   const [renaming, setRenaming] = useState(false)
+  const signedIn = useCloud((s) => !!s.me)
+  const cloud = whereOf(id) === 'cloud'
   if (renaming) {
     return (
       <InlineName
@@ -23,6 +26,7 @@ export function FileMenu({ id, name }: { id: string; name: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="max-w-72 min-w-0 font-semibold" />}>
+        {cloud ? <Cloud className="text-muted-foreground" aria-label="In the cloud" /> : null}
         <span className="truncate">{name}</span>
         <ChevronDown className="text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -47,6 +51,11 @@ export function FileMenu({ id, name }: { id: string; name: string }) {
         <DropdownMenuItem onClick={() => exportDocs(id)}>
           <Download /> Export to file
         </DropdownMenuItem>
+        {signedIn ? (
+          <DropdownMenuItem onClick={() => moveDoc(id, cloud ? 'browser' : 'cloud')}>
+            {cloud ? <HardDriveDownload /> : <CloudUpload />} {cloud ? 'Move to this browser' : 'Move to the cloud'}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => deleteDoc(id)}>
           <Trash2 /> Delete

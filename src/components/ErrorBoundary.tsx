@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
           <button
             className="rounded-md border px-3 py-1.5"
             onClick={() => {
-              location.href = '/'
+              location.href = '/app'
             }}
           >
             Reload

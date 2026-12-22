@@ -21,9 +21,10 @@ function render(Page: ComponentType) {
   )
 }
 
-/** The docs load without the editor, and never touch the saved files. */
+/** The landing page (/) and the docs load without the editor, and never touch the saved files. */
 async function main() {
   if (/^\/docs(\/|$)/.test(location.pathname)) return render((await import('./docs/DocsApp')).default)
+  if (location.pathname === '/' && !location.hash.startsWith('#s=')) return render((await import('./landing/Landing')).default)
   const [app, session] = await Promise.all([import('./App'), import('./state/session')])
   render(app.default)
   await session.start().catch((e: unknown) => {
