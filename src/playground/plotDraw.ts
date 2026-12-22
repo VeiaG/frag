@@ -1,10 +1,18 @@
 // How a plot looks: grid, brightness strip and curves on a plain canvas. Used by the editor and the docs.
 
-import type { FnType } from '@/glsl/scan'
+import { CHANNELS, type FnType } from '@/glsl/scan'
 import { isJump, niceStep, rangeOf, tickLabel, type Range } from './plotMath'
 
 export const CURVE = { dark: '#ff9f7a', light: '#c2410c' }
 export const RGB = ['#ff5c5c', '#3fcf6e', '#5b9dff']
+/** The alpha curve: gray, because it is not a color. */
+export const ALPHA = { dark: '#d4d4d4', light: '#525252' }
+
+/** 0…1 like a screen: clamps, and NaN is 0. */
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v || 0))
+
+/** One channel (0…255) of a color with alpha over a light or dark square of a checkerboard. */
+export const overChecker = (v: number, alpha: number, light: boolean) => (clamp01(v) * clamp01(alpha) + (light ? 1 : 0.6) * (1 - clamp01(alpha))) * 255
 const HATCH: Record<Exclude<Range, 'ok'>, [number, number, number]> = { low: [40, 120, 255], high: [255, 128, 20], nan: [255, 60, 190] }
 
 export const THEMES = {
@@ -80,24 +88,26 @@ export function drawGrid(ctx: CanvasRenderingContext2D, t: Palette, a: Area, { X
   if (inY(Y(0))) line(a.x, Y(0), a.x + a.w, Y(0), t.axis)
 }
 
-/** Brightness (or color) of every sample. What doesn't fit into 0…1 is hatched. Coordinates are device pixels. */
+/** Brightness (or color) of every sample; a see-through color lies on a checkerboard. What doesn't fit into 0…1 is hatched. Coordinates are device pixels. */
 export function drawStrip(ctx: CanvasRenderingContext2D, c: Pick<Curve, 'type' | 'values'>, left: number, top: number, count: number, h: number, dpr: number, asScreen: boolean, dim: boolean) {
   const band = Math.max(3, Math.round(4 * dpr))
+  const square = Math.max(3, Math.round(5 * dpr))
   const img = ctx.createImageData(count, h)
   const px = img.data
   for (let i = 0; i < count; i++) {
     const r = c.values[i * 4]
     const g = c.type === 'float' ? r : c.values[i * 4 + 1]
     const b = c.type === 'float' ? r : c.values[i * 4 + 2]
-    const range = asScreen ? 'ok' : rangeOf([r, g, b])
+    const alpha = c.type === 'vec4' ? c.values[i * 4 + 3] : 1
+    const range = asScreen ? 'ok' : rangeOf([...c.values.subarray(i * 4, i * 4 + CHANNELS[c.type])])
     const hatch = range === 'ok' ? null : HATCH[range]
     for (let y = 0; y < h; y++) {
       const o = (y * count + i) * 4
       const col = hatch && (i + y) % (band * 2) < band ? hatch : null
-      // Uint8ClampedArray rounds, clamps to 0…255 and turns NaN into 0, like a screen.
-      px[o] = col ? col[0] : r * 255
-      px[o + 1] = col ? col[1] : g * 255
-      px[o + 2] = col ? col[2] : b * 255
+      const light = (Math.floor(i / square) + Math.floor(y / square)) % 2 === 0
+      px[o] = col ? col[0] : overChecker(r, alpha, light)
+      px[o + 1] = col ? col[1] : overChecker(g, alpha, light)
+      px[o + 2] = col ? col[2] : overChecker(b, alpha, light)
       px[o + 3] = dim ? 115 : 255
     }
   }

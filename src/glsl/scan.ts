@@ -1,9 +1,12 @@
 // A light look at GLSL source: which functions and uniforms it declares. It never evaluates
 // anything, the browser's compiler does that. No dependency on React, Monaco or WebGL.
 
-export type FnType = 'float' | 'vec3'
+export type FnType = 'float' | 'vec3' | 'vec4'
 
-/** A function that can be plotted: exactly one `float` parameter, returning float or vec3. */
+/** How many numbers a function gives: one, a color, or a color with alpha. */
+export const CHANNELS: Record<FnType, number> = { float: 1, vec3: 3, vec4: 4 }
+
+/** A function that can be plotted: exactly one `float` parameter, returning float, vec3 or vec4. */
 export interface PlotFn {
   name: string
   type: FnType
@@ -32,7 +35,7 @@ export interface FnRange {
   end: number
   line: number
   endLine: number
-  /** Takes exactly one float and returns float or vec3. */
+  /** Takes exactly one float and returns float, vec3 or vec4. */
   plottable: boolean
 }
 
@@ -77,7 +80,7 @@ export function functions(source: string): FnRange[] {
       end,
       line: lineAt(code, m.index + m[0].indexOf(name, type.length)),
       endLine: lineAt(code, end),
-      plottable: name !== 'main' && (type === 'float' || type === 'vec3') && FLOAT_PARAM.test(params),
+      plottable: name !== 'main' && Object.hasOwn(CHANNELS, type) && FLOAT_PARAM.test(params),
     }
   })
 }

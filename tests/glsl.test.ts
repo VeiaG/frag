@@ -14,11 +14,13 @@ vec3 palette( in highp float t )
 { return vec3(t); }
 float two(float a, float b) { return a + b; }
 vec2 pair(float x) { return vec2(x); }
+vec4 glow(float x) { return vec4(1.0, 0.5, 0.0, x); }
 float proto(float x);
 `)
   expect(s.fns).toEqual([
     { name: 'bump', type: 'float', line: 4 },
     { name: 'palette', type: 'vec3', line: 8 },
+    { name: 'glow', type: 'vec4', line: 12 },
   ])
   expect(s.uniforms.map((u) => [u.name, u.type, u.line])).toEqual([['n', 'float', 2], ['k', 'float', 2], ['steps', 'int', 2], ['u_mouse', 'vec2', 3]])
 })

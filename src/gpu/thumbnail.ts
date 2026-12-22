@@ -2,7 +2,9 @@
 // a WebGL context per card would run into the browser's limit.
 
 import { checkVersion } from '@/glsl/errors'
+import { CHANNELS } from '@/glsl/scan'
 import { deserialize, fitAspect, type Doc } from '@/playground/doc'
+import { overChecker } from '@/playground/plotDraw'
 import { isJump, UNIT } from '@/playground/plotMath'
 import type { Rec } from '@/state/session'
 import { CurveEngine } from './curves'
@@ -55,7 +57,9 @@ function drawFunction(doc: Doc, out: CanvasRenderingContext2D): boolean {
   for (let i = 0; i < W; i++) {
     for (let y = 0; y < strip; y++) {
       const o = (y * W + i) * 4
-      for (let c = 0; c < 3; c++) img.data[o + c] = values[i * 4 + (fn.type === 'float' ? 0 : c)] * 255
+      const alpha = fn.type === 'vec4' ? values[i * 4 + 3] : 1
+      const light = (Math.floor(i / 10) + Math.floor(y / 10)) % 2 === 0
+      for (let c = 0; c < 3; c++) img.data[o + c] = overChecker(values[i * 4 + (fn.type === 'float' ? 0 : c)], alpha, light)
       img.data[o + 3] = 255
     }
   }
@@ -76,7 +80,7 @@ function drawFunction(doc: Doc, out: CanvasRenderingContext2D): boolean {
   out.stroke()
   out.lineWidth = 3
   out.lineJoin = 'round'
-  const channels = fn.type === 'float' ? ['#f0805a'] : ['#ff5c5c', '#3fcf6e', '#5b9dff']
+  const channels = fn.type === 'float' ? ['#f0805a'] : ['#ff5c5c', '#3fcf6e', '#5b9dff', '#999999'].slice(0, CHANNELS[fn.type])
   channels.forEach((color, c) => {
     const at = (i: number) => Math.max(-1e5, Math.min(1e5, Y(values[i * 4 + c])))
     out.strokeStyle = color

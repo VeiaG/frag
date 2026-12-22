@@ -40,11 +40,11 @@ export function PlotPane({ theme, onLost, onFail }: PaneProps) {
               </Button>
             ))
           : active && <span className="px-2 font-mono text-sm">{active.name}</span>}
-        {active ? null : <span className="text-xs text-muted-foreground">Write a function that takes one float and returns float or vec3.</span>}
+        {active ? null : <span className="text-xs text-muted-foreground">Write a function that takes one float and returns float, vec3 or vec4.</span>}
         <span className="ml-auto" />
-        {active?.type === 'vec3' ? (
-          <Button size="sm" variant={rgb ? 'secondary' : 'ghost'} aria-pressed={rgb} title="Draw the red, green and blue curves" onClick={() => patch({ rgb: !rgb })}>
-            RGB
+        {active && active.type !== 'float' ? (
+          <Button size="sm" variant={rgb ? 'secondary' : 'ghost'} aria-pressed={rgb} title={active.type === 'vec4' ? 'Draw the red, green, blue and alpha curves' : 'Draw the red, green and blue curves'} onClick={() => patch({ rgb: !rgb })}>
+            {active.type === 'vec4' ? 'RGBA' : 'RGB'}
           </Button>
         ) : null}
         <Button size="sm" variant={asScreen ? 'secondary' : 'ghost'} aria-pressed={asScreen} title="The strip clamps to 0…1, like a real screen, instead of hatching what is outside" onClick={() => patch({ asScreen: !asScreen })}>

@@ -34,7 +34,7 @@ export interface Doc {
   sliders: Record<string, Slider>
   /** null = the default 0…1 window. */
   view: View | null
-  /** vec3 functions: draw the R, G and B curves too. */
+  /** vec3 and vec4 functions: draw the R, G, B (and A) curves too. */
   rgb: boolean
   /** 1D strip: clamp to 0…1 like a screen, without hatching. */
   asScreen: boolean

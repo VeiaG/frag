@@ -4,7 +4,8 @@ import { CurveEngine } from '@/gpu/curves'
 import type { Clock } from './clock'
 import type { View } from './doc'
 import type { GlslError } from '@/glsl/errors'
-import { CURVE, drawCurve, drawGrid, drawStrip, RGB, THEMES, type Curve } from './plotDraw'
+import { CHANNELS } from '@/glsl/scan'
+import { ALPHA, CURVE, drawCurve, drawGrid, drawStrip, overChecker, RGB, THEMES, type Curve } from './plotDraw'
 import { clampView, formatValue, unitView, zoomView, type Size } from './plotMath'
 import { activeFn, fullSource, shownUniforms, type PlaygroundStore } from './store'
 
@@ -229,12 +230,17 @@ export class PlotView {
     ctx.lineJoin = 'round'
     const c = this.curve
     if (c) {
-      if (c.type === 'float') drawCurve(ctx, c.values, 0, CURVE[this.theme], left, count, dpr, Y)
-      else if (s.rgb) for (let ch = 0; ch < 3; ch++) drawCurve(ctx, c.values, ch, RGB[ch], left, count, dpr, Y)
+      const colors = c.type === 'float' ? [CURVE[this.theme]] : s.rgb ? this.channelColors(c.type) : []
+      colors.forEach((color, ch) => drawCurve(ctx, c.values, ch, color, left, count, dpr, Y))
     }
     ctx.restore()
     ctx.globalAlpha = 1
     this.drawHover(a, Y, x0, ux, dpr, count, s.rgb)
+  }
+
+  /** Colors of the curves of a color function. */
+  private channelColors(type: Curve['type']) {
+    return [...RGB, ALPHA[this.theme]].slice(0, CHANNELS[type])
   }
 
   private drawHover(a: { x: number; y: number; w: number; h: number }, Y: (y: number) => number, x0: number, ux: number, dpr: number, count: number, rgb: boolean) {
@@ -252,20 +258,20 @@ export class PlotView {
     ctx.stroke()
     ctx.setLineDash([])
 
-    const rows: { label: string; value: string; color: string; swatch?: string }[] = [
+    const rows: { label: string; value: string; color: string; swatch?: [light: string, dark: string] }[] = [
       { label: 'x', value: formatValue(x0 + (i * ux) / dpr), color: t.text },
     ]
     const c = this.curve
     if (c) {
-      const v = [...c.values.subarray(i * 4, i * 4 + (c.type === 'float' ? 1 : 3))]
-      const byte = (n: number) => Math.round(Math.min(1, Math.max(0, n || 0)) * 255)
+      const v = [...c.values.subarray(i * 4, i * 4 + CHANNELS[c.type])]
+      const over = (light: boolean) => `rgb(${v.slice(0, 3).map((n) => Math.round(overChecker(n, v[3] ?? 1, light))).join(' ')})`
       rows.push({
         label: c.name,
         value: v.map(formatValue).join('  '),
         color: c.type === 'float' ? CURVE[this.theme] : t.text,
-        swatch: c.type === 'vec3' ? `rgb(${v.map(byte).join(' ')})` : undefined,
+        swatch: c.type === 'float' ? undefined : [over(true), over(false)],
       })
-      const dots = c.type === 'float' ? [[v[0], CURVE[this.theme]] as const] : rgb ? v.map((n, k) => [n, RGB[k]] as const) : []
+      const dots = c.type === 'float' ? [[v[0], CURVE[this.theme]] as const] : rgb ? this.channelColors(c.type).map((color, k) => [v[k], color] as const) : []
       for (const [n, color] of dots) {
         const y = Y(n)
         if (!Number.isFinite(n) || y < a.y || y > a.y + a.h) continue
@@ -301,8 +307,12 @@ export class PlotView {
       ctx.fillStyle = t.strong
       ctx.fillText(r.value, x + w - 10, cy)
       if (r.swatch) {
-        ctx.fillStyle = r.swatch
-        ctx.fillRect(x + labelW + 20, cy - 5, 10, 10)
+        const sx = x + labelW + 20
+        ctx.fillStyle = r.swatch[0]
+        ctx.fillRect(sx, cy - 5, 10, 10)
+        ctx.fillStyle = r.swatch[1]
+        ctx.fillRect(sx + 5, cy - 5, 5, 5)
+        ctx.fillRect(sx, cy, 5, 5)
       }
     })
   }

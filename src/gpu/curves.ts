@@ -2,11 +2,18 @@
 // The values come from a fragment shader, so they are exactly what a real shader would get.
 
 import { parseLog, type GlslError } from '@/glsl/errors'
-import { asLibrary, scan, type PlotFn } from '@/glsl/scan'
+import { asLibrary, scan, type FnType, type PlotFn } from '@/glsl/scan'
 import type { Slider } from '@/playground/doc'
 import { build, setSliders, type Program } from './gl'
 
 const HEAD = '#version 300 es\nprecision highp float;\nprecision highp int;\n#line 1\n'
+
+/** How a result of each type fills the four numbers of a pixel. */
+const OUTPUT: Record<FnType, (call: string) => string> = {
+  float: (call) => `vec4(${call}, 0.0, 0.0, 1.0)`,
+  vec3: (call) => `vec4(${call}, 1.0)`,
+  vec4: (call) => call,
+}
 
 const tail = (fn: PlotFn) => `
 uniform float frag_x0_;
@@ -14,7 +21,7 @@ uniform float frag_dx_;
 layout(location = 0) out vec4 frag_out_;
 void main() {
   float frag_x_ = frag_x0_ + (gl_FragCoord.x - 0.5) * frag_dx_;
-  frag_out_ = ${fn.type === 'vec3' ? `vec4(${fn.name}(frag_x_), 1.0)` : `vec4(${fn.name}(frag_x_), 0.0, 0.0, 1.0)`};
+  frag_out_ = ${OUTPUT[fn.type](`${fn.name}(frag_x_)`)};
 }
 `
 
