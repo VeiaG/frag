@@ -1,0 +1,53 @@
+# step
+
+<Lead>A switch. Below the edge it is 0, from the edge on it is 1. Nothing in between.</Lead>
+
+<Curve expr="step(edge, x)" knobs={{ edge: [0.5, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+It answers a question: has `x` reached `edge`? Black is no, white is yes. This is how you get a hard border.
+
+## Combine the answers
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['step(0.3, x)', 'After 0.3.'],
+    ['step(x, 0.7)', 'Swapped: before 0.7.'],
+    ['step(0.3, x) * step(x, 0.7)', 'Multiplied: both at once.'],
+  ]}
+/>
+
+Multiplying means "and": one 0 is enough to make everything 0.
+
+## Give it time
+
+On and off, like a blinker. `edge` sets how long it stays off.
+
+<Time expr="step(edge, fract(u_time))" knobs={{ edge: [0.5, 0, 1, 0.01] }} x={[0, 4]} y={[-0.2, 1.2]} />
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="1.0 - step(0.5, x)" y={[-0.2, 1.2]} />
+    `1.0 -` swaps black and white.
+  </div>
+  <div>
+    <Curve expr="step(0.5, fract(x * 5.0))" y={[-0.2, 1.2]} />
+    `fract` repeats it: stripes.
+  </div>
+  <div>
+    <Curve expr="step(0.2, abs(x - 0.5))" y={[-0.2, 1.2]} />
+    `abs` makes it work on both sides of the center.
+  </div>
+  <div>
+    <Curve expr="mix(0.2, 0.8, step(0.5, x))" y={[-0.2, 1.2]} />
+    `mix` picks one of two values instead of 0 and 1.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- The edge comes **first**: `step(edge, x)`. Swap them and black and white swap too.
+- In a picture the hard border looks jagged, like stairs. `smoothstep` with two close edges fixes that.

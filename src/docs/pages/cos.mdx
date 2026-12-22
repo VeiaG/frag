@@ -1,0 +1,42 @@
+# cos
+
+<Lead>The same wave as `sin`, but it starts from the top.</Lead>
+
+<Curve expr="cos(x * n)" knobs={{ n: [12.6, 0, 40] }} />
+
+At 0 it is already 1, while `sin` is 0 there. That is the only difference, so everything on the `sin` page works here too.
+
+## When to take which
+
+<Pairs>
+  <div>
+    <Curve expr="cos(x * 6.283)" x={[-1, 1]} />
+    `cos` is the same on both sides of 0. Take it when the middle should be bright.
+  </div>
+  <div>
+    <Curve expr="sin(x * 6.283)" x={[-1, 1]} />
+    `sin` changes its sign at 0. Take it when something should start at 0.
+  </div>
+</Pairs>
+
+## Together they go around
+
+Use `cos` for left and right, `sin` for up and down, with the same number inside both, and a point runs in a circle.
+
+<Steps
+  of={[
+    ['cos(u_time)', 'Left and right.'],
+    ['sin(u_time)', 'Up and down, a quarter of a turn behind.'],
+  ]}
+/>
+
+## Goes well with
+
+<Curve colors={{}} expr="cos(x * 6.3 + vec3(0.0, 2.1, 4.2)) * 0.5 + 0.5" y={[-0.2, 1.2]} />
+
+A `vec3` of shifts: red, green and blue each get their own wave, and together they make a rainbow. Change the three numbers to get other colors.
+
+## Easy to trip over
+
+- One full wave takes 6.28, not 1. Multiply `x` first.
+- Like `sin`, it goes below 0. `* 0.5 + 0.5` fits it into 0…1.

@@ -1,0 +1,50 @@
+# mod
+
+<Lead>Counts up to a number, then starts over. A clock does this with 12.</Lead>
+
+<Curve expr="mod(x, size)" knobs={{ size: [0.25, 0.05, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+It repeats like `fract`, but you choose how long one piece is. The value climbs from 0 up to `size`, not up to 1.
+
+## Back to 0…1
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['x', 'One ramp.'],
+    ['mod(x, 0.25)', 'Repeats, but stays dark.'],
+    ['mod(x, 0.25) / 0.25', 'Divided by its size: full ramps.'],
+  ]}
+/>
+
+The last one is the same as `fract(x / 0.25)`. If you need 0…1 anyway, `fract` is shorter.
+
+## Give it time
+
+Something that happens every three seconds.
+
+<Time expr="mod(u_time, 3.0) / 3.0" x={[0, 12]} y={[-0.2, 1.2]} />
+
+## Every second one
+
+This is where `mod` is better than `fract`: it can count.
+
+<Pairs>
+  <div>
+    <Curve expr="mod(floor(x * 8.0), 2.0)" y={[-0.2, 1.2]} />
+    0, 1, 0, 1: every second stripe.
+  </div>
+  <div>
+    <Curve expr="mod(floor(x * 9.0), 3.0) / 2.0" y={[-0.2, 1.2]} />
+    Three shades in turn.
+  </div>
+</Pairs>
+
+`floor` cuts off what is after the decimal point, so only the number of the stripe is left.
+
+## Easy to trip over
+
+- `%` works only with whole numbers (`int`). For `float` it is `mod`.
+- The size can't be 0: there is no answer then.
+- Below 0 it keeps climbing in the same direction: `mod(-0.1, 1.0)` is 0.9.

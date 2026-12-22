@@ -1,0 +1,53 @@
+# pow
+
+<Lead>Bends a ramp. 0 stays 0, 1 stays 1, and everything between them moves up or down.</Lead>
+
+<Curve expr="pow(x, n)" knobs={{ n: [3, 0.1, 10] }} y={[-0.2, 1.2]} />
+
+- `n` above 1: stays dark for longer, then climbs quickly.
+- `n` below 1: climbs at once, then slows down.
+- `n` equal to 1: nothing changes.
+
+Watch the strip. The ends stay where they are, only the middle gets darker or brighter. Photo editors call this gamma.
+
+## One formula, many shapes
+
+<Curve expr="1.0 - pow(abs(x), n)" knobs={{ n: [2, 0.1, 10] }} x={[-1, 1]} y={[-0.2, 1.2]} />
+
+Drag `n` from one end to the other: a thin spike, a tent, a hill, almost a box. Here is how it is put together:
+
+<Steps
+  axis="x"
+  x={[-1, 1]}
+  y={[-0.2, 1.2]}
+  of={[
+    ['abs(x)', 'Two equal halves.'],
+    ['pow(abs(x), 3.0)', 'Bent: flat in the middle.'],
+    ['1.0 - pow(abs(x), 3.0)', 'Turned over.'],
+  ]}
+/>
+
+## Give it time
+
+A calm pulse turns into short flashes.
+
+<Time expr="pow(sin(u_time) * 0.5 + 0.5, n)" knobs={{ n: [8, 0.1, 20] }} y={[-0.2, 1.2]} />
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="pow(abs(sin(x * 12.6)), 6.0)" y={[-0.2, 1.2]} />
+    `sin` with `abs`: thin bright lines.
+  </div>
+  <div>
+    <Curve expr="pow(fract(x * 4.0), 3.0)" y={[-0.2, 1.2]} />
+    `fract`: every ramp is bent.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- Below 0 there is no promised answer, even for `pow(x, 2.0)`. You may see a gap, or something different on another computer. Use `abs` first, or write `x * x`.
+- `pow(x, 2)` is an error. GLSL wants `2.0`.
+- Bending keeps 0 and 1 in place, but not other numbers: anything above 1 grows very fast.

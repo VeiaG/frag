@@ -1,0 +1,69 @@
+# sin
+
+<Lead>A smooth wave. It climbs to 1, falls to -1, and repeats forever.</Lead>
+
+<Curve expr="sin(x * n)" knobs={{ n: [12.6, 0, 40] }} />
+
+The curve is the number. The strip above it is the same number as brightness: 0 is black, 1 is white. Blue stripes mark numbers below 0. A real screen just shows them as black: press **As on screen** above to see it.
+
+## Give it time
+
+With `u_time` inside, the number goes up and down by itself. Use it as light and the screen pulses. Use it as height and something sways.
+
+<Time expr="sin(u_time)" />
+
+Move the mouse over the graph to hold the time and look around.
+
+Notice that the light is off half of the time. The wave is below 0 there, and a screen can't be darker than black.
+
+## Fit it into 0…1
+
+<Steps
+  of={[
+    ['sin(u_time)', 'From -1 to 1. Half of it is lost.'],
+    ['sin(u_time) * 0.5', 'Half as tall: from -0.5 to 0.5.'],
+    ['sin(u_time) * 0.5 + 0.5', 'Lifted by half: from 0 to 1.'],
+  ]}
+/>
+
+Now nothing is lost and the pulse is even. You will meet `* 0.5 + 0.5` everywhere.
+
+## Four knobs
+
+Every wave you need is this one, moved and stretched.
+
+<Curve
+  expr="sin(x * freq + phase) * amp + offset"
+  knobs={{ freq: [12.6, 0, 60], phase: [0, 0, 6.3], amp: [0.5, 0, 1, 0.01], offset: [0.5, -1, 1, 0.01] }}
+/>
+
+- `freq`: how many waves fit.
+- `phase`: slides them sideways. Put `u_time` there and they travel.
+- `amp`: how tall they are.
+- `offset`: moves them up and down.
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="abs(sin(x * 12.6))" />
+    `abs` flips the lower half up. The wave bounces instead of swaying.
+  </div>
+  <div>
+    <Curve expr="step(0.0, sin(x * 40.0))" />
+    `step` leaves only black and white: stripes with hard edges.
+  </div>
+  <div>
+    <Curve expr="sin(x * 60.0) * sin(x * 6.3)" />
+    Another `sin`: a slow wave turns a fast one up and down.
+  </div>
+  <div>
+    <Curve expr="sin(x * 12.6 - u_time)" />
+    `u_time` next to `x`: the whole wave travels.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- One full wave takes 6.28 (that is 2π), not 1. Between 0 and 1 a bare `sin(x)` only starts to climb, so multiply `x` first.
+- `sin(x * 2)` is an error. GLSL wants `2.0`.

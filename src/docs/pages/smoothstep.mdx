@@ -1,0 +1,49 @@
+# smoothstep
+
+<Lead>A soft switch. 0 before the first edge, 1 after the second, and a smooth climb between them.</Lead>
+
+<Curve expr="smoothstep(from, to, x)" knobs={{ from: [0.2, 0, 1, 0.01], to: [0.8, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+Bring the edges together and the border gets sharp, almost a `step`. Pull them apart and it turns into a blur. The distance between them is the softness.
+
+## Up, then down
+
+One climbs before 0.5, the other after it. Subtract the second from the first:
+
+<Curve expr="smoothstep(0.2, 0.5, x) - smoothstep(0.5, 0.8, x)" y={[-0.2, 1.2]} />
+
+A soft bump. Put it where you need it and you have a soft line. Erase one half of the expression to see the other alone.
+
+## Give it time
+
+It starts slowly, speeds up and brakes at the end. Things that move like this look natural.
+
+<Time expr="smoothstep(0.0, 1.0, fract(u_time * 0.5))" x={[0, 6]} y={[-0.2, 1.2]} />
+
+Switch to **Height** and erase `smoothstep`, leaving only `fract(u_time * 0.5)`. The same way, but mechanical.
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="1.0 - smoothstep(0.2, 0.8, x)" y={[-0.2, 1.2]} />
+    `1.0 -` makes it go down.
+  </div>
+  <div>
+    <Curve expr="smoothstep(0.1, 0.3, abs(x - 0.5))" y={[-0.2, 1.2]} />
+    `abs` gives a dark spot with soft edges.
+  </div>
+  <div>
+    <Curve expr="smoothstep(-0.2, 0.2, sin(x * 25.0))" y={[-0.2, 1.2]} />
+    `sin` turns into stripes with soft borders.
+  </div>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, smoothstep(0.3, 0.7, x))" y={[-0.2, 1.2]} />
+    `mix` uses it to go from one color to another.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- The first edge must be smaller than the second. The other way round GLSL promises nothing: it may work for you and break on another computer. To go down, write `1.0 - smoothstep(…)`.
+- `x` comes **last**, after both edges.

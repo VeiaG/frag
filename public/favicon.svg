@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Frag: the letter F made of pixels, each with its own color, on the same tile as Vec. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1b24"/>
+      <stop offset="1" stop-color="#0b0b0f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <g>
+    <rect x="12.5" y="6" width="12" height="12" rx="2.5" fill="#c460c0"/>
+    <rect x="26" y="6" width="12" height="12" rx="2.5" fill="#ff5b67"/>
+    <rect x="39.5" y="6" width="12" height="12" rx="2.5" fill="#ff964c"/>
+    <rect x="12.5" y="19.5" width="12" height="12" rx="2.5" fill="#8d72ff"/>
+    <rect x="12.5" y="33" width="12" height="12" rx="2.5" fill="#6e7fff"/>
+    <rect x="26" y="33" width="12" height="12" rx="2.5" fill="#946fff"/>
+    <rect x="12.5" y="46.5" width="12" height="12" rx="2.5" fill="#4f8cff"/>
+  </g>
+</svg>

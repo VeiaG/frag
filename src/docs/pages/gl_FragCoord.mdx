@@ -1,0 +1,50 @@
+# gl_FragCoord
+
+<Lead>Where this pixel is. Counted in pixels, from the bottom left corner.</Lead>
+
+The shader runs once for every pixel, and this is the only thing that is different each time. Divide it by the size of the screen and you get `uv`, from 0 to 1:
+
+<Curve expr="x" y={[-0.2, 1.2]} />
+
+That is the `x` of all the other pages. Here is the whole screen, with `uv.x` as red and `uv.y` as green:
+
+<Picture expr="vec3(uv.x, uv.y, 0.0)" />
+
+Black is `0, 0`. Red grows to the right, green grows **up**, both together make yellow.
+
+## Why from the bottom?
+
+Because graphs in math are drawn this way: up means more. Web pages count from the top instead, like lines of text.
+
+That is why the mouse has to be flipped. The browser says how far it is from the top, the shader wants to know how far from the bottom:
+
+`u_mouse.y = height - mouse.y`
+
+Frag already does it for you. If things follow your mouse upside down somewhere else, this step is missing.
+
+## Same functions, now on the screen
+
+<Pairs>
+  <div>
+    <Picture expr="vec3(step(0.5, uv.x))" />
+    `step` along x.
+  </div>
+  <div>
+    <Picture expr="vec3(step(0.5, uv.y))" />
+    The same along y: the **upper** half is white.
+  </div>
+  <div>
+    <Picture expr="vec3(abs(uv.x - 0.5) * 2.0)" />
+    `abs`: dark in the middle.
+  </div>
+  <div>
+    <Picture expr="vec3(fract(uv * 4.0), 0.0)" />
+    `fract` on both at once: a grid of small screens.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- Without dividing by `u_resolution` nearly everything is white: the numbers are in the hundreds, and white is already 1.
+- The first pixel is at 0.5, 0.5, not at 0, 0. The number points at its center.
+- On a wide screen one step of `uv.x` is longer than one step of `uv.y`, so circles come out as ovals.

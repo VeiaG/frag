@@ -1,0 +1,48 @@
+# clamp
+
+<Lead>Keeps a number between two limits. Too low becomes the lower one, too high becomes the upper one.</Lead>
+
+<Curve expr="clamp(x, low, high)" knobs={{ low: [0.2, 0, 1, 0.01], high: [0.7, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+Between the limits nothing changes. Outside of them the line goes flat.
+
+## Mostly for 0…1
+
+After some math a number easily leaves 0…1. The screen will cut it anyway, but whatever you calculate next will get the wrong number.
+
+<Steps
+  axis="x"
+  of={[
+    ['x * 3.0 - 1.0', 'Too low, then too high.'],
+    ['clamp(x * 3.0 - 1.0, 0.0, 1.0)', 'Cut to 0…1.'],
+    ['clamp(2.0 - x * 3.0, 0.0, 1.0)', 'The same, going down.'],
+  ]}
+/>
+
+Look at the second one: dark, a ramp, bright. It is `smoothstep` with straight lines.
+
+## Give it time
+
+A wave that waits at both ends.
+
+<Time expr="clamp(sin(u_time) * k + 0.5, 0.0, 1.0)" knobs={{ k: [1.5, 0.5, 6] }} y={[-0.2, 1.2]} />
+
+The bigger `k`, the longer it waits and the faster it goes across.
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, clamp(x * 2.0, 0.0, 1.0))" y={[-0.2, 1.2]} />
+    `mix` doesn't stop at its two values by itself. `clamp` stops it.
+  </div>
+  <div>
+    <Curve expr="pow(clamp(x * 2.0, 0.0, 1.0), 2.0)" y={[-0.2, 1.2]} />
+    `pow` needs a number that is not below 0. `clamp` makes sure of it.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- The number comes **first**, the limits after it. In `smoothstep` it is the other way round.
+- The lower limit must not be bigger than the upper one. Otherwise GLSL promises nothing.

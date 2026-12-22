@@ -1,0 +1,38 @@
+# sqrt
+
+<Lead>The square root. Climbs at once, then slows down.</Lead>
+
+<Curve expr="sqrt(x)" y={[-0.2, 1.2]} />
+
+0 and 1 stay where they are, everything between them gets brighter. It is `pow(x, 0.5)` under a shorter name.
+
+## The opposite of squaring
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['x * x', 'Bent down.'],
+    ['x', 'Straight.'],
+    ['sqrt(x)', 'Bent up by the same amount.'],
+  ]}
+/>
+
+## A round arch
+
+<Curve expr="sqrt(1.0 - x * x)" x={[-1, 1]} y={[-0.2, 1.2]} />
+
+Half of a circle. Its sides are as steep as they can be, and `pow` can't make such a shape.
+
+## Give it time
+
+A quick start and a slow finish.
+
+<Time expr="sqrt(fract(u_time * 0.5))" x={[0, 6]} y={[-0.2, 1.2]} />
+
+Switch to **Height** to see it.
+
+## Easy to trip over
+
+- Below 0 there is no answer: you may see a gap, or anything else on another computer. `sqrt(max(x, 0.0))` is safe.
+- You don't need it for distance: `length` already has it inside.

@@ -1,0 +1,47 @@
+# max
+
+<Lead>Takes the bigger of two numbers. With a fixed second number it works as a floor.</Lead>
+
+<Curve expr="max(x, bottom)" knobs={{ bottom: [0.4, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+## Cut off what is below 0
+
+The most common use: negative numbers become 0, the rest stays.
+
+<Pairs>
+  <div>
+    <Curve expr="sin(x * 12.6)" />
+    Half of the wave is below 0.
+  </div>
+  <div>
+    <Curve expr="max(sin(x * 12.6), 0.0)" />
+    Now it is flat there. `abs` would flip it up instead.
+  </div>
+</Pairs>
+
+On the screen both look the same. The difference shows when you calculate further with them.
+
+## Two shapes at once
+
+At every point the higher line wins, so what is bright in **at least one** stays bright.
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['1.0 - abs(x - 0.3) * 6.0', 'One peak.'],
+    ['1.0 - abs(x - 0.7) * 6.0', 'Another one.'],
+    ['max(1.0 - abs(x - 0.3) * 6.0, 1.0 - abs(x - 0.7) * 6.0)', 'Both.'],
+  ]}
+/>
+
+## Give it time
+
+Flashes with a rest between them.
+
+<Time expr="max(sin(u_time), 0.0)" y={[-0.2, 1.2]} />
+
+## Easy to trip over
+
+- `max` sets the **lowest** value, not the highest. For a ceiling take `min`.
+- Adding two shapes is not the same: where they overlap, `+` gets brighter than 1 and `max` doesn't.

@@ -1,0 +1,47 @@
+# +
+
+<Lead>Moves things. Outside a function it moves the result up, inside it moves the whole picture sideways.</Lead>
+
+<Pairs>
+  <div>
+    <Curve expr="abs(x - 0.5) + n" knobs={{ n: [0.2, -0.5, 0.5, 0.01] }} y={[-0.2, 1.2]} />
+    Outside: higher and brighter.
+  </div>
+  <div>
+    <Curve expr="abs(x - 0.5 + n)" knobs={{ n: [0.2, -0.5, 0.5, 0.01] }} y={[-0.2, 1.2]} />
+    Inside: sideways, the brightness is the same.
+  </div>
+</Pairs>
+
+Inside, a plus moves to the **left**. It feels wrong at first: with `x + 0.2` every point shows what used to be 0.2 further to the right.
+
+## Give it time
+
+Time inside makes things travel.
+
+<Pairs>
+  <div>
+    <Curve expr="fract(x * 3.0 + u_time * 0.5)" y={[-0.2, 1.2]} />
+    Plus: to the left.
+  </div>
+  <div>
+    <Curve expr="fract(x * 3.0 - u_time * 0.5)" y={[-0.2, 1.2]} />
+    Minus: to the right.
+  </div>
+</Pairs>
+
+## Add two waves
+
+<Steps
+  axis="x"
+  of={[
+    ['sin(x * 6.3) * 0.7', 'Big and slow.'],
+    ['sin(x * 38.0) * 0.2', 'Small and fast.'],
+    ['sin(x * 6.3) * 0.7 + sin(x * 38.0) * 0.2', 'Together: a wave with ripples.'],
+  ]}
+/>
+
+## Easy to trip over
+
+- Adding light quickly goes above 1, and the screen shows just white there. Orange stripes mark it.
+- `x + 1` is an error. GLSL wants `1.0`.

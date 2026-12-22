@@ -1,0 +1,43 @@
+# min
+
+<Lead>Takes the smaller of two numbers. With a fixed second number it works as a ceiling.</Lead>
+
+<Curve expr="min(x, ceiling)" knobs={{ ceiling: [0.6, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+## Two shapes at once
+
+At every point the lower line wins, so only what is bright in **both** stays bright.
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['x', 'Goes up.'],
+    ['1.0 - x', 'Goes down.'],
+    ['min(x, 1.0 - x)', 'The lower one: a tent.'],
+  ]}
+/>
+
+## Give it time
+
+A pulse that never gets brighter than 0.6.
+
+<Time expr="min(sin(u_time) * 0.5 + 0.5, 0.6)" y={[-0.2, 1.2]} />
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="min(step(0.3, x), step(x, 0.7))" y={[-0.2, 1.2]} />
+    `step`: after 0.3 and before 0.7.
+  </div>
+  <div>
+    <Curve expr="min(fract(x * 4.0), 0.5) * 2.0" y={[-0.2, 1.2]} />
+    `fract`: every ramp gets a flat top.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- `min` sets the **highest** value, not the lowest. For a floor take `max`.
+- For both a floor and a ceiling there is `clamp`.

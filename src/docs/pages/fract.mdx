@@ -1,0 +1,56 @@
+# fract
+
+<Lead>Keeps only what is after the decimal point. 2.7 becomes 0.7, so the count starts over at every whole number.</Lead>
+
+<Curve expr="fract(x * n)" knobs={{ n: [4, 0, 20] }} y={[-0.2, 1.2]} />
+
+Multiply, then `fract`, and one ramp from 0 to 1 becomes `n` ramps. Each of them is a small copy of the original space.
+
+## Draw once, get many
+
+Whatever you do with 0…1 now happens in every copy.
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['x', 'One ramp.'],
+    ['fract(x * 4.0)', 'Four ramps.'],
+    ['step(0.5, fract(x * 4.0))', 'Each one cut in half: stripes.'],
+  ]}
+/>
+
+## Give it time
+
+A timer that restarts every second. It grows evenly, then jumps back.
+
+<Time expr="fract(u_time * speed)" knobs={{ speed: [1, 0, 4] }} x={[0, 4]} y={[-0.2, 1.2]} />
+
+Compare with `sin`, which goes back as smoothly as it came.
+
+## Goes well with
+
+<Pairs>
+  <div>
+    <Curve expr="fract(x * 4.0 - u_time)" y={[-0.2, 1.2]} />
+    `u_time` inside: the ramps travel.
+  </div>
+  <div>
+    <Curve expr="abs(fract(x * 4.0) - 0.5) * 2.0" y={[-0.2, 1.2]} />
+    `abs` folds every ramp: no more jumps.
+  </div>
+  <div>
+    <Curve expr="smoothstep(0.0, 1.0, fract(x * 4.0))" y={[-0.2, 1.2]} />
+    `smoothstep` softens the way up. The jump stays.
+  </div>
+  <div>
+    <Curve expr="pow(fract(x * 4.0), 4.0)" y={[-0.2, 1.2]} />
+    `pow` keeps it dark for longer, then flashes.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- Multiply **inside**. `fract(x) * 4.0` is still one ramp, just four times taller.
+- It never reaches 1. Right before the jump it is 0.999…, then 0.
+- Below 0 it keeps climbing in the same direction: `fract(-0.2)` is 0.8, not 0.2.

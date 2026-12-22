@@ -1,0 +1,64 @@
+# abs
+
+<Lead>Drops the minus sign. Whatever was below 0 flips up, like in a mirror.</Lead>
+
+<Curve expr="abs(x)" x={[-1, 1]} />
+
+A line becomes a V: 0 in the middle, growing the same way to both sides. That is distance: `abs(x)` says how far `x` is from 0.
+
+## Move the mirror
+
+Subtract first and the V stands where you want it.
+
+<Curve expr="abs(x - center)" knobs={{ center: [0.5, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+Black at `center`, brighter further away. Anything built on top of this is symmetric.
+
+## Give it time
+
+A wave that would go below 0 bounces off it instead.
+
+<Time expr="abs(sin(u_time))" y={[-0.2, 1.2]} />
+
+Switch to **Height** and it jumps like a ball.
+
+## Order matters
+
+<Pairs>
+  <div>
+    <Curve expr="abs(sin(x * 6.3))" x={[-1, 1]} />
+    `abs` outside flips the result: no value is below 0.
+  </div>
+  <div>
+    <Curve expr="sin(abs(x) * 6.3)" x={[-1, 1]} />
+    `abs` inside flips the space: the left half mirrors the right one.
+  </div>
+</Pairs>
+
+## Goes well with
+
+<Steps
+  axis="x"
+  x={[-1, 1]}
+  of={[
+    ['abs(x)', 'Dark in the middle.'],
+    ['1.0 - abs(x)', 'Turned over: bright in the middle.'],
+    ['pow(1.0 - abs(x), 3.0)', 'pow makes the peak narrow.'],
+  ]}
+/>
+
+<Pairs>
+  <div>
+    <Curve expr="step(0.2, abs(x - 0.5))" y={[-0.2, 1.2]} />
+    `step` cuts by distance: a dark bar around the center.
+  </div>
+  <div>
+    <Curve expr="abs(fract(x * 4.0) - 0.5) * 2.0" y={[-0.2, 1.2]} />
+    `fract` repeats the V: an even zigzag.
+  </div>
+</Pairs>
+
+## Easy to trip over
+
+- Between 0 and 1 a bare `abs(x)` changes nothing: there is no minus to drop. Subtract something first.
+- The tip of the V is sharp, and it can show as a crease. `x * x` is also symmetric, but round at the bottom.

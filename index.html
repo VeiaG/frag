@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frag</title>
+    <meta name="description" content="A playground for learning GLSL: see how a function behaves and what a shader draws, as you type." />
+    <!-- The theme before the first frame; next-themes takes over once React runs. Keep in sync with main.tsx. -->
+    <script>
+      ;(() => {
+        let theme = 'dark'
+        try {
+          if (localStorage.getItem('frag:theme') === 'light') theme = 'light'
+        } catch {}
+        document.documentElement.classList.add(theme)
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+    <meta name="theme-color" content="#0a0a0a" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

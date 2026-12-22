@@ -1,0 +1,54 @@
+# \*
+
+<Lead>Stretches things. Outside a function it makes the result taller, inside it squeezes the picture so that more of it fits.</Lead>
+
+<Pairs>
+  <div>
+    <Curve expr="sin(x * 6.3) * n" knobs={{ n: [0.5, 0, 1.2, 0.01] }} />
+    Outside: the height of the wave.
+  </div>
+  <div>
+    <Curve expr="sin(x * 6.3 * n)" knobs={{ n: [2, 0, 6] }} />
+    Inside: how many waves fit.
+  </div>
+</Pairs>
+
+Inside, a bigger number makes things **smaller**. With `x * 2.0` you reach the end twice as fast, so everything takes half the space.
+
+## Order matters
+
+<Pairs>
+  <div>
+    <Curve expr="x * 0.5 + 0.5" y={[-0.2, 1.2]} />
+    Squeezed, then moved: from 0.5 to 1.
+  </div>
+  <div>
+    <Curve expr="(x + 0.5) * 0.5" y={[-0.2, 1.2]} />
+    Moved, then squeezed: from 0.25 to 0.75.
+  </div>
+</Pairs>
+
+## Around another point
+
+`*` stretches away from 0. To stretch around the middle, move the middle to 0, multiply, and move it back.
+
+<Curve expr="(x - 0.5) * k + 0.5" knobs={{ k: [2, 0, 5] }} y={[-0.2, 1.2]} />
+
+## As a mask
+
+0 erases, 1 keeps, and everything between them dims.
+
+<Steps
+  axis="x"
+  y={[-0.2, 1.2]}
+  of={[
+    ['fract(x * 6.0)', 'A pattern.'],
+    ['step(0.5, x)', 'A mask.'],
+    ['fract(x * 6.0) * step(0.5, x)', 'The pattern, only where the mask is 1.'],
+  ]}
+/>
+
+## Easy to trip over
+
+- `x * 2` is an error. GLSL wants `2.0`.
+- Two numbers between 0 and 1 give a smaller one: 0.5 * 0.5 is 0.25. Multiplying never makes them brighter.

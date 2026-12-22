@@ -1,0 +1,47 @@
+# mix
+
+<Lead>Something between two values. The third number says how far to go: 0 is the first, 1 is the second, 0.5 is halfway.</Lead>
+
+<Curve expr="mix(a, b, x)" knobs={{ a: [0.2, 0, 1, 0.01], b: [0.9, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+A straight road from `a` to `b`, and `x` is how much of it is behind you.
+
+## It works with colors
+
+Here `a` and `b` are `vec3`. Red, green and blue are blended separately: those are the three lines. Click a color to change it.
+
+<Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, x)" y={[-0.2, 1.2]} />
+
+## The third number decides everything
+
+The two values say **what** to blend. The third one says **where**, and any function can go there.
+
+<Pairs>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, step(0.5, x))" y={[-0.2, 1.2]} />
+    `step`: a hard border.
+  </div>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, smoothstep(0.3, 0.7, x))" y={[-0.2, 1.2]} />
+    `smoothstep`: a soft one.
+  </div>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, fract(x * 4.0))" y={[-0.2, 1.2]} />
+    `fract`: the same blend, again and again.
+  </div>
+  <div>
+    <Curve colors={{ a: [1, 0.4, 0.2], b: [0.2, 0.3, 0.9] }} expr="mix(a, b, sin(x * 12.6) * 0.5 + 0.5)" y={[-0.2, 1.2]} />
+    `sin`: there and back.
+  </div>
+</Pairs>
+
+## Give it time
+
+A pulse that never goes fully dark. `low` and `high` are its limits.
+
+<Time expr="mix(low, high, sin(u_time) * 0.5 + 0.5)" knobs={{ low: [0.3, 0, 1, 0.01], high: [0.9, 0, 1, 0.01] }} y={[-0.2, 1.2]} />
+
+## Easy to trip over
+
+- It doesn't stop at the ends. With a third number of 1.5 it goes past the second value. A bare `sin` goes below 0, so fit it into 0…1 first.
+- Both values must be of the same type: two numbers or two colors.
