@@ -24,4 +24,6 @@ npm run og       # link preview pictures, after adding a docs page (needs Chrome
 
 **Sign up right after the first deploy**: without `ADMIN_EMAIL`, the first account is the admin.
 
-What it should do and why: [SPEC.md](SPEC.md) (in Ukrainian).
+## License
+
+[MIT](LICENSE)

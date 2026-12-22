@@ -1,3 +1,24 @@
+// The source code on GitHub: a small icon link for the headers.
+
+import { buttonVariants } from '@/components/ui/button'
+
+export const REPO_URL = 'https://github.com/VeiaG/frag'
+
+export function GitHubLink() {
+  return (
+    <a
+      href={REPO_URL}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+      aria-label="Frag on GitHub"
+      title="Source on GitHub"
+    >
+      <GitHubMark />
+    </a>
+  )
+}
+
 export function GitHubMark() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden className="size-4 fill-current">

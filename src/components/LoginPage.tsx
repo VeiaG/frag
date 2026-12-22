@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { authClient, authMessage, useAccount } from '@/lib/authClient'
 import { api } from '@/state/cloud'
 import { redirect } from '@/state/session'
-import { GitHubMark } from './GitHubMark'
+import { GitHubMark } from './GitHubLink'
 import { Header } from './Header'
 
 interface PublicConfig {

@@ -3,6 +3,7 @@ import { useTheme } from 'next-themes'
 import { ArrowRight, Moon, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { GitHubLink, GitHubMark, REPO_URL } from '@/components/GitHubLink'
 import { Code, Curve, Plot } from '@/docs/Block'
 import { Picture } from '@/docs/Picture'
 import { GROUPS, pagePath } from '@/docs/toc'
@@ -40,6 +41,7 @@ export default function Landing() {
           <a href="/docs" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             Docs
           </a>
+          <GitHubLink />
           <ThemeButton />
           <a href={APP} className={cn(buttonVariants({ size: 'sm' }), 'ml-1')}>
             {back ? 'Your files' : 'Open Frag'} <ArrowRight />
@@ -50,7 +52,7 @@ export default function Landing() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-8 px-6 pt-14 pb-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-20">
           <div>
-            <p className="text-sm text-muted-foreground">Free · no account · nothing to install</p>
+            <p className="text-sm text-muted-foreground">Free · open source · nothing to install</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
               Type a function.
               <br />
@@ -118,6 +120,9 @@ export default function Landing() {
           </span>
           <a href="/docs" className="hover:text-foreground">
             Docs
+          </a>
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
+            <GitHubMark /> Source on GitHub
           </a>
         </div>
       </footer>
